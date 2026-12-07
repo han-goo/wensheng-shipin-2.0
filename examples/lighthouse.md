@@ -1,57 +1,72 @@
-# 示例 6 · 一句话 → 灯塔固定机位
+# Example · English Input（英文输入）
 
-> 输入：**“黄昏的灯塔”**
-> 规则路径：R-DUR-01 → R-ASP-01 → R-SHT-04 → R-ANG-01 → R-MOV-01 →
-> R-LIT-03 → R-COL-02 → R-STY-01 → R-LEN-03 → R-SND-03
+## Input · 输入（一句话）
 
----
+```
+a lone lighthouse in a storm
+```
 
-生成一段 5 秒、16:9 的写实电影感真人实拍视频。
+## Output · 完整输出脚本
 
-【主体与场景】
-一座白色圆柱形灯塔，顶部是黑色灯室与红色灯罩，塔身有细微的锈迹与风化痕迹；
-建在伸入海面的礁石上；黄昏，海面泛着橘粉色的反光；无人物、无船只。
+```
+Generate a 5-second, 16:9 realistic cinematic video.
 
-【镜头与运镜】
-一镜到底。远景，平视；极缓慢推近；稳定无浮动；24 毫米深景深；
-禁止快速变焦、禁止上下晃动、禁止手持抖动。
+[Subject & Scene]
+A tall weathered lighthouse stands alone on a dark rocky headland, its white
+paint peeling in patches, the lantern room glass streaked with salt. Heavy
+storm clouds press low over the sea; waves break against the rocks and throw
+white spray into the wind.
 
-【时间节拍】
-节拍 1 · 0–2 秒
-  动作：灯塔静立，海浪缓慢拍打礁石，塔身灯罩开始亮起。
-  镜头：远景，极缓慢推近开始。
-  特效：无
-  声音：海浪与海风。
-节拍 2 · 2–4 秒
-  动作：灯罩的光束缓慢扫过海面，光柱扫过之处被照亮，随后转离。
-  镜头：推近持续。
-  特效：无
-  声音：海浪持续，远处一声海鸟。
-节拍 3 · 4–5 秒
-  动作：光束转离，灯塔回到剪影，画面静止。
-  镜头：推近逐渐停止。
-  特效：无
-  声音：海浪声渐弱。
+[Camera & Movement]
+One continuous take, wide shot, eye-level, very slow push-in, 24 mm deep
+focus, stabilized with a breath-like float.
 
-【声音】
-自然环境音（海浪、海风、远处海鸟），无配乐。
+[Timed Beats]
+Beat 1 · 0–2 s
+  Action: Rain drives sideways; waves crash and spray bursts over the rocks
+  Camera: Wide eye-level, very slow push-in begins
+  VFX: none
+  Sound: Wind and distant thunder establish the scene
+Beat 2 · 2–4 s
+  Action: The lantern beam sweeps once across the frame and lights the rain
+  Camera: Push-in continues, no new move
+  VFX: none
+  Sound: Closer wave impact, wind rising
+Beat 3 · 4–5 s
+  Action: The beam passes; spray drifts down; the tower holds still
+  Camera: Push-in eases to rest
+  VFX: none
+  Sound: Wind and rain continue, decaying naturally
 
-【画质与风格】
-真实材质纹理（风化的塔身、湿礁石的表面）、不磨皮、暖琥珀色调、黄金时段自然光、
-深景深、柔和高光过渡。
+[Sound]
+Production ambience: wind, rain, crashing waves and distant thunder; no music,
+no dialogue.
 
-【一致性】
-全片同一座灯塔：形状、颜色、灯室样式完全一致；礁石位置与海岸线走向不变；
-光束旋转速度均匀；无人物或船只突然出现。
+[Look & Quality]
+Realistic cinematic, natural low-saturation grade, overcast diffused light,
+deep focus, natural film grain, real rock and water texture, soft highlight
+roll-off, no airbrushing.
 
-【限制】
-不要穿模、变形、肢体或手指数量异常、多余肢体/尾巴；不要面部漂移、身份或面容
-变化、五官扭曲；不要画面闪烁、抖动、跳帧、突然的镜头切换或自相矛盾的运镜；
-不要过曝、死黑、噪点、色彩溢出、偏色；不要磨皮、塑料质感、卡通化、蜡像感；
-不要不符合物理规律的动作、幅度过大或无因果的运动；不要出现文字、水印、logo、
-字幕；不要出现未要求的人物或额外主体；不要在结尾堆砌爆炸、强光、胜利姿势等特效。
+[Consistency]
+The lighthouse, rocks, weather and light direction stay identical across all
+beats; the subject description is reused verbatim; spray and rain motion obey
+physics.
 
----
+[Restrictions]
+No clipping, deformation or warped structures; no flicker, jitter, frame
+skipping or contradictory camera moves; no overexposure, crushed blacks, noise
+or color cast; no plastic or cartoon look; no physics-defying water motion; no
+text, watermark or logo; no people or extra subjects; no ending FX pile-up.
+```
 
-**为什么这样写**：没有提到运镜就走默认“极缓慢推近”；“黄昏”自动带出黄金时段自然光
-与暖琥珀色调；没有配乐要求就明确“无配乐”，避免模型自作主张加音乐。
+## Traceability · 规则回溯
+
+| Filled dimension | Source |
+|---|---|
+| 5 s, 16:9 | R-DUR-01, R-ASP-01 |
+| Wide shot, eye-level | R-SHT-04, R-ANG-01 |
+| Very slow push-in, breath-like float | R-MOV-01, R-RHY-02 |
+| Overcast diffused light, low saturation | R-LIT-04, R-COL-01 |
+| Realistic style, 24 mm deep focus | R-STY-01, R-LEN-03 |
+| Nature ambience, no music | R-SND-03 |
+| Restrictions | Fixed negative list |
