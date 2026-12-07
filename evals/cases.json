@@ -1,0 +1,8 @@
+[
+  { "id": "animal-cat", "subject_class": "animal", "input": "一只橘猫在窗台上晒太阳" },
+  { "id": "product-watch", "subject_class": "product", "input": "一块机械手表放在桌面上" },
+  { "id": "landscape-lake", "subject_class": "landscape", "input": "雪山脚下的湖泊" },
+  { "id": "person-run", "subject_class": "person", "input": "一个女孩在海边奔跑" },
+  { "id": "city-rain", "subject_class": "abstract", "input": "雨夜的城市街道" },
+  { "id": "longform-run", "subject_class": "person", "input": "一个女孩在海边奔跑，15 秒" }
+]
