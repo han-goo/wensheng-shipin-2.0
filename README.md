@@ -1,9 +1,11 @@
-# 文生视频2.0
+# 文生视频人物一致性脚本引擎
+
+*文生视频 2.0*
 
 **仅凭一句话，零追问，扩展成完整、确定性高的文生视频脚本；并解决多段长片的
 人物一致性与拼接连贯性。**
 
-> 本项目是 [文生视频1.0](https://github.com/han-goo/one-line-to-video-script) 的
+> 本项目是 [文生视频1.0](https://github.com/han-goo/danju-wensheng-shipin-jiaoben) 的
 > 升级版。1.0 解决“一句话 → 确定性脚本”；2.0 在此基础上补上两个 1.0 未解决的
 > 核心问题：**人物会变脸**、**多段拼接会断裂**。
 
@@ -102,6 +104,8 @@ git clone https://github.com/han-goo/wensheng-shipin-2.0.git
 ## 自动评测
 
 ```bash
+python -m pip install -r evals/requirements.txt
+python -m unittest discover -s evals/tests -p 'test_*.py' -v
 export OPENAI_API_KEY="your-key"
 export OPENAI_BASE_URL="https://api.openai.com/v1"   # 任意兼容端点
 python evals/run_evals.py

@@ -71,16 +71,24 @@ def parse_verdict(raw):
     return int(verdict.get("score", len(verdict.get("passes", [])))), verdict.get("fails", [])
 
 
+def load_openai():
+    """Load the real SDK; a configured eval must never skip on a broken install."""
+    try:
+        from openai import OpenAI
+    except ImportError as exc:
+        raise RuntimeError(
+            "The openai package is required when OPENAI_API_KEY is set. "
+            "Install evals/requirements.txt before running evals."
+        ) from exc
+    return OpenAI
+
+
 def main():
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
         skip("OPENAI_API_KEY not set — skipping evals.")
 
-    try:
-        from openai import OpenAI
-    except ImportError:
-        skip("openai package not installed — skipping evals (pip install openai).")
-
+    OpenAI = load_openai()
     base_url = os.environ.get("OPENAI_BASE_URL")
     client = OpenAI(api_key=api_key, base_url=base_url, timeout=float(
         os.environ.get("EVAL_CALL_TIMEOUT", "120")))
