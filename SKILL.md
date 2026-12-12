@@ -12,16 +12,15 @@ tags: [text-to-video, prompt-expansion, deterministic, character-consistency, co
 
 # 文生视频2.0 · 单句确定性视频脚本引擎
 
-## Purpose
+## 用途
 
 把用户的一句话，扩展成一份**完整、自洽、可复现**的文生视频脚本；当句子涉及
 人物或多段长片时，同时给出**人物一致性方案**与**拼接连贯性方案**。定稿即可
 直接粘贴到 Muse 等模型使用。
 
-相比 1.0（单句 → 确定性脚本），2.0 补上了两个 1.0 未解决的核心问题：
-人物会变脸、多段拼接会断裂。
+2.0 在单句脚本的基础上增加角色设定、跨镜头参考与分段接续规则。
 
-## Hard Constraints · 硬约束
+## 硬约束
 
 1. **零追问**：不要求用户选选项、填字段或澄清。那句话是唯一输入。
 2. **一份完整脚本**：总是输出完整脚本，不输出半成品或问题清单。
@@ -29,17 +28,16 @@ tags: [text-to-video, prompt-expansion, deterministic, character-consistency, co
    补全，不自由发挥。
 4. **忠于原句**：保留用户明说的主体、动作与意图；规则只能补充未指定维度，
    不得与原句冲突。
-5. **不承诺锁脸**：人物一致性是概率不是保证。脚本给的是把概率抬高的纪律，
-   不是效果承诺。
+5. **不承诺锁脸**：角色卡与固定描述有助于减少外观变化，最终效果需要人工核对。
 
-## Core Principle · 核心原则
+## 核心原则
 
-把扩展当成**规则推理**，而不是创作。模型只负责听懂那句话；缺失的维度全部由
+按固定规则补充信息。模型只负责听懂那句话；缺失的维度全部由
 规则表与模板确定性补全。
 
-## Pipeline · 六阶段管线（按序执行）
+## 六阶段管线（按序执行）
 
-### Phase 0 · Character Lock · 角色锁定（条件触发）
+### 第 0 阶段 · 角色锁定（条件触发）
 
 **触发条件**：句子里出现人物、动物或需要跨镜头保持一致的主体。
 
@@ -50,7 +48,7 @@ tags: [text-to-video, prompt-expansion, deterministic, character-consistency, co
 
 不涉及主体一致性时（纯风景、纯产品、纯场景）跳过本阶段。
 
-### Phase 1 · Intent Parsing · 意图解析（只抽取，不发散）
+### 第 1 阶段 · 意图解析（只抽取，不发散）
 
 从原句中抽取已明确的内容，结构化为：
 
@@ -60,17 +58,17 @@ tags: [text-to-video, prompt-expansion, deterministic, character-consistency, co
 
 未说明的字段留空，交给 Phase 2 补全，此时不猜。
 
-### Phase 2 · Default Rule Resolution · 缺省规则补全
+### 第 2 阶段 · 缺省规则补全
 
 对每个空字段，按
 [`references/default-rules.md`](./references/default-rules.md) 的“条件 →
 固定默认值”查找表补全。规则带稳定 ID，可回溯。
 
-- 未指定运镜 → 极缓慢推近（最安全、失败率最低）
+- 未指定运镜 → 极缓慢推近
 - 室内白天未指定光 → 柔和窗边侧光；户外 → 黄金时段自然光
 - 未指定时长 → 5 秒；未指定声音 → 写实环境音、无配乐
 
-### Phase 3 · Storyboard Assembly · 分镜编排
+### 第 3 阶段 · 分镜编排
 
 按 `subject_class` 与动作复杂度，从
 [`references/storyboard-templates.md`](./references/storyboard-templates.md)
@@ -83,7 +81,7 @@ tags: [text-to-video, prompt-expansion, deterministic, character-consistency, co
 [`references/controlled-vocabulary.md`](./references/controlled-vocabulary.md)
 的封闭词表填充；每个时间片绑定 **动作 + 镜头 +（特效）+ 声音**。
 
-### Phase 4 · Continuity Strategy · 接续策略（条件触发）
+### 第 4 阶段 · 接续策略（条件触发）
 
 **触发条件**：`is_long_form = true`（请求时长超过单条上限），或多段拼接。
 
@@ -101,14 +99,14 @@ tags: [text-to-video, prompt-expansion, deterministic, character-consistency, co
 
 单条短片跳过本阶段。
 
-### Phase 5 · Compile · 编译输出
+### 第 5 阶段 · 编译输出
 
 严格按 [`references/output-schema.md`](./references/output-schema.md) 的七段
 固定结构组装，并强制附加
 [`references/negative-prompts.md`](./references/negative-prompts.md) 的负向清单。
 返回一份连贯、可直接粘贴的脚本。
 
-## Output Contract · 输出契约
+## 输出契约
 
 - 恰好一份完整脚本，语言与输入一致（中文句 → 中文脚本，英文句 → 英文脚本）。
 - 七段齐全：主体场景 / 镜头运镜 / 时间节拍 / 声音 / 画质风格 / 一致性 / 限制。
@@ -116,9 +114,9 @@ tags: [text-to-video, prompt-expansion, deterministic, character-consistency, co
 - 长片时，附分段表与接续机制说明（哪段用 snapshot、哪段用尾帧、何处重锚定）。
 - 每个取值都能回溯到原句或某个带编号的默认规则。
 
-## Operating Rules · 操作纪律
+## 操作纪律
 
-1. 生成温度趋近 0（≤ 0.2），保证可复现；同一概念不随机替换同义词。
+1. 生成温度趋近 0（≤ 0.2），减少重复生成时的变化；同一概念不随机替换同义词。
 2. 人物描述**逐字复用**，改写是变脸第一诱因。
 3. 时间片不超单条上限；超了就分段，不要写 15–30 秒的长轴（模型会压缩）。
 4. 用具体锚点替代空泛赞美：写清镜头与灯光，而不是“电影感 / 震撼 / 4K”。
@@ -127,11 +125,11 @@ tags: [text-to-video, prompt-expansion, deterministic, character-consistency, co
 6. 负向清单强制附加，不可省略。
 7. 不承诺未经验证的效果；音频、口型、动态细节列入待用户终验。
 
-## Reference Index · 文件索引
+## 文件索引
 
 | 文件 | 作用 |
 |---|---|
-| [`references/default-rules.md`](./references/default-rules.md) | 缺省规则查找表（49 条带 ID 规则） |
+| [`references/default-rules.md`](./references/default-rules.md) | 缺省规则查找表（55 条带 ID 规则） |
 | [`references/controlled-vocabulary.md`](./references/controlled-vocabulary.md) | 封闭受控词表 |
 | [`references/storyboard-templates.md`](./references/storyboard-templates.md) | 一镜到底 / 多镜头时序骨架 |
 | [`references/output-schema.md`](./references/output-schema.md) | 七段固定输出结构 |

@@ -1,118 +1,117 @@
-# Storyboard Templates · 分镜时序模板
+# 分镜时序模板
 
-> Pick one skeleton by `subject_class` and action complexity. Fill every slot
-> with controlled-vocabulary terms. Do not change the slot order or skip slots.
->
-> 按主体类型与动作复杂度选一套骨架，所有槽位只用受控词表填充，不调换顺序、不
-> 留空槽。
+> 按主体类型 `subject_class` 与动作复杂度选择一套模板。
+> 用[受控词表](./controlled-vocabulary.md)填写各项，保持原有顺序，所有必填项都要写全。
 
-## 1. One-Take Template · 一镜到底（默认，单一连续动作）
+## 1. 一镜到底（默认用于单一连续动作）
 
-Use for: animal, product, landscape, single continuous person action.
+适用于动物、产品、风景，以及人物的单一连续动作。
 
-Fixed 5-second skeleton (three beats):
+默认 5 秒，分为三个节拍。
 
 ```
-BEAT 1 · 0–2 s · Establish
-  Action:  <subject enters / holds starting state; smallest motion only>
-  Camera:  <opening shot size + angle; primary move begins>
-  VFX:     <only if the sentence requires it; otherwise "none">
-  Sound:   <ambience establishes>
+节拍 1 · 0–2 秒 · 交代场景
+  动作：<主体入画或保持初始状态，只做极小幅度的动作>
+  镜头：<开场景别与机位角度，开始主要运镜>
+  特效：<只在原句要求时填写具体特效，其余写“无”>
+  声音：<引入环境音>
 
-BEAT 2 · 2–4 s · Develop
-  Action:  <core stated action unfolds, small physical amplitude>
-  Camera:  <same primary move continues; no new contradictory move>
-  VFX:     <as required>
-  Sound:   <key SFX / action sound>
+节拍 2 · 2–4 秒 · 展开动作
+  动作：<展开原句中的核心动作，动作幅度小>
+  镜头：<延续同一种主要运镜，不增加与其矛盾的运动>
+  特效：<按原句要求填写>
+  声音：<关键音效或动作声>
 
-BEAT 3 · 4–5 s · Resolve
-  Action:  <action settles; restrained ending, no FX pile-up>
-  Camera:  <move eases to rest>
-  VFX:     <as required>
-  Sound:   <sound decays naturally>
+节拍 3 · 4–5 秒 · 收尾
+  动作：<动作逐渐停下，结尾克制，避免堆砌特效>
+  镜头：<运镜逐渐放缓直至停止>
+  特效：<按原句要求填写>
+  声音：<声音自然减弱>
 ```
 
-Rules:
-- One camera move across the whole take; it begins in Beat 1 and eases in Beat 3.
-- Subject description is copied verbatim into every beat.
-- Ending stays restrained: no sudden explosion, blinding light, or hero pose
-  unless the user's sentence explicitly asks for it.
+### 编排要求
 
-## 2. Multi-Shot Template · 多镜头（多个动作或有叙事弧）
+- 全程只用一种运镜，在第 1 个节拍开始，在第 3 个节拍逐渐放缓。
+- 每个节拍都要逐字复用主体描述。
+- 结尾保持克制。除非用户明确要求，不突然加入爆炸、刺眼强光或英雄式的胜利姿势。
 
-Use when the sentence implies more than one distinct action or a beginning–
-middle–end narrative. Default 3 shots for 5 s (do not exceed 4).
+## 2. 多镜头（适用于多个动作或完整叙事）
+
+原句包含多个独立动作，或有明确的开端、发展和结局时，使用本模板。5 秒默认安排 3 个镜头，最多 4 个。
 
 ```
-SHOT 1 · Establishing
-  Shot size: <wide/medium>
-  Composition: <where subject sits in frame; background elements>
-  Camera move: <one controlled move>
-  Action: <set scene and subject state>
+镜头 1 · 交代场景
+  景别：<远景或中景>
+  构图：<主体在画面中的位置及背景元素>
+  运镜：<从受控词表中选择一种运镜>
+  动作：<交代场景和主体的初始状态>
+  声音：<建立现场环境音>
 
-SHOT 2 · Core action
-  Shot size: <medium/close-up>
-  Composition: <subject framing for the key action>
-  Camera move: <one controlled move>
-  Action: <the user's stated key action>
+镜头 2 · 核心动作
+  景别：<中景或特写>
+  构图：<围绕关键动作安排主体在画面中的位置>
+  运镜：<从受控词表中选择一种运镜>
+  动作：<用户原句中的关键动作>
+  声音：<关键动作声和必要的对白>
 
-SHOT 3 · Resolution
-  Shot size: <close-up or wide, matching emotional intent>
-  Composition: <final framing>
-  Camera move: <locked-off or easing move>
-  Action: <resolution; restrained>
+镜头 3 · 收尾
+  景别：<按情绪需要选择特写或远景>
+  构图：<结束时的画面构图>
+  运镜：<固定机位或逐渐放缓>
+  动作：<交代结果，收尾克制>
+  声音：<收尾时的音效与环境音>
 ```
 
-Each shot formula: shot size + composition + camera move + action. Maintain
-explicit continuity: same outfit, lighting direction, and subject identity across
-shots.
+每个镜头都要写明景别、构图、运镜、动作和声音。明确说明各镜头中的服装、光线方向和主体身份保持一致。
 
-## 3. Subject-Class Skeletons · 主体骨架
+## 3. 各类主体的分镜安排
 
-### Animal · 动物（one-take）
-- Beat 1: resting/breathing state, medium-close, eye-level.
-- Beat 2: one small natural motion (ear twitch, tail, blink, slow turn).
-- Beat 3: settles; subtle sound (purr / breath / ambient call).
+### 动物（`animal`，一镜到底）
 
-### Product · 产品（one-take showcase）
-- Beat 1: product centered, close-up, clean background, softbox key, stabilized.
-- Beat 2: slow push-in or ≤15° orbit reveals material/texture and key detail.
-- Beat 3: holds on hero angle; subtle designed SFX; no float.
+- 节拍 1 用中近景平视，表现动物休息或呼吸的状态。
+- 节拍 2 只安排一个自然的小动作，如抖耳、摆尾、眨眼或缓慢转身。
+- 节拍 3 让动作平息，保留轻微的呼噜声、呼吸声或环境中的叫声。
 
-### Landscape · 风景（one-take）
-- Beat 1: wide/extreme wide, deep focus, establish scale.
-- Beat 2: slow lateral dolly or push-in; one natural moving element (cloud,
-  water, wind, light).
-- Beat 3: movement eases; nature ambience only.
+### 产品（`product`，一镜到底展示）
 
-### Abstract / Scene-only · 抽象与纯场景（one-take）
-Use when the sentence names no character or object — only a place, weather, or
-mood (e.g. "雨夜的城市街道"). The setting itself is the subject.
-- Beat 1: wide establishing shot, deep focus; state time, weather, and the
-  strongest light source.
-- Beat 2: slow lateral dolly or push-in; one weather/motion element (rain, mist,
-  neon reflections, drifting steam, passing headlights).
-- Beat 3: movement eases on a graphic composition; ambience only, no characters.
-- Never add a person, vehicle, or animal the sentence did not mention.
+- 节拍 1 让产品居中，采用特写、干净背景和大型柔光箱主光，镜头保持稳定。
+- 节拍 2 缓慢推近或环绕不超过 15°，展示产品材质、纹理与关键细节。
+- 节拍 3 停在最能展示产品的角度，配上轻微的设计音效，镜头稳定无浮动。
 
-### Person · 人物
-- Single continuous action → one-take, medium shot, eye-level, breath-like float.
-- Narrative action → multi-shot; map any emotion via visual-cause table.
+### 风景（`landscape`，一镜到底）
 
-### Talking-head · 口播
-- Locked-off, subject faces lens, eye contact; no camera/phone visible in frame.
-- Dialogue in quotes with tone and lip-sync; room tone underneath.
+- 节拍 1 用远景或大远景配合深景深，交代空间尺度。
+- 节拍 2 缓慢横移或推近，安排一种自然变化，如云、水、风或光线的变化。
+- 节拍 3 放缓运镜，只保留自然环境音。
 
-## 4. Long-Form Segmentation · 长片分段（> single-clip limit）
+### 抽象主题与纯场景（`abstract`，一镜到底）
 
-When the requested duration exceeds the single-clip limit:
+原句只描述地点、天气或氛围，没有指明人物或物体时，以场景本身为主体。例如“雨夜的城市街道”。
 
-1. Split into segments, each within the legal clip length (default 5 s).
-2. Each segment gets its own complete prompt using the one-take or multi-shot
-   template and only that segment's 2–3 beats.
-3. Every segment opens with the continuity lock:
-   "Segment N of a longer piece (X–Y s). Same subject, scene, lighting and
-   texture as the previous segment; face, outfit and hairstyle stay identical."
-4. When the platform supports a snapshot/continuation id, generate the next
-   segment from the previous segment's snapshot to preserve continuity.
-5. Keep subject wording verbatim across all segments; never re-describe it.
+- 节拍 1 用远景和深景深交代场景，写明时间、天气和最强的光源。
+- 节拍 2 缓慢横移或推近，选择一种天气或运动元素，如雨、雾、霓虹倒影、飘动的蒸汽或掠过的车灯。
+- 节拍 3 在轮廓鲜明的构图中放缓运镜，只保留环境音，画面中不出现人物。
+- 不添加原句未提及的人物、车辆或动物。
+
+### 人物（`person`）
+
+- 单一连续动作采用一镜到底、中景、平视和呼吸感轻微浮动。
+- 叙事动作采用多镜头。涉及情绪时，按[受控词表](./controlled-vocabulary.md)第 12 节转成可拍摄的视觉细节。
+
+### 口播
+
+- 固定机位，主体正对镜头并与镜头保持目光接触，画面中不得出现相机或手机。
+- 对白用引号标出，注明语气并要求口型同步，底层保留房间底噪。
+
+## 4. 长片分段（超过单段时长上限时）
+
+1. 把长片拆成多段，每段均在平台允许的时长内，默认 5 秒。
+2. 每段选用一镜到底或多镜头模板，单独写出完整提示词，只包含本段的 2–3 个节拍。
+3. 每段开头都要声明连续性，使用下方模板。
+4. 平台支持生成快照或接续标识时，从上一段的快照继续生成下一段，保持画面连贯。
+5. 所有分段逐字复用同一段主体描述，禁止改写。
+
+```
+本段为长片第 N 段（X–Y 秒）。主体、场景、光线与质感延续上一段，
+面容、服装和发型保持完全一致。
+```

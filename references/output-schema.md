@@ -1,58 +1,50 @@
-# Output Schema · 固定输出结构
+# 固定输出结构
 
-> The final script always follows this exact seven-section structure in this
-> order. It reads as one coherent, ready-to-paste script, not a JSON object.
-> Keep section headers; fill every section; remove a parenthetical only when
-> truly inapplicable (e.g. no dialogue).
->
-> 最终脚本严格按此七段固定结构、此顺序输出，整体是一份连贯可直接粘贴的脚本，而
-> 非 JSON。保留小标题，每段都要填；仅在确实不适用时才删除对应项。
+> 最终脚本按以下顺序写成七段，保留全部小标题，每段都要填写。
+> 只有确实不适用的细项才能省略，例如无对白时可省去对白语气。
+> 输出一份连贯、可直接复制使用的脚本，使用纯文本格式，不输出 JSON。
 
-## Fixed Skeleton · 固定骨架
+## 七段式模板
 
 ```
-生成一段 <duration>、<aspect ratio> 的 <style> 视频。
+生成一段 <时长>、<画幅> 的 <风格> 视频。
 
 【主体与场景】
-<subject: age/species/type, exact appearance, clothing/fur/color, hairstyle or
-texture; scene: location, time, key props, background>
+<主体的年龄、物种或类型，具体外貌，服装、毛发、颜色，发型或材质纹理>
+<地点、时间、关键道具和背景>
 
 【镜头与运镜】
-<one-take or multi-shot; shot size; angle; one primary camera move; handheld or
-stabilized; lens/depth of field; any forbidden movement>
+<一镜到底或多镜头，景别、机位角度、一个主要运镜方向，手持或稳定拍摄，
+镜头与景深，以及禁止的运镜方式>
 
 【时间节拍】
-<beat/shot 1 · time range>
-  动作：<action>
-  镜头：<camera at this beat>
-  特效：<VFX or 无>
-  声音：<sound at this beat>
-<beat/shot 2 · time range> ...
-<beat/shot 3 · time range> ...
+<节拍或镜头 1 · 起止时间>
+  动作：<主体动作>
+  镜头：<本节拍的镜头安排>
+  特效：<具体特效或“无”>
+  声音：<本节拍的声音>
+<节拍或镜头 2 · 起止时间> ……
+<节拍或镜头 3 · 起止时间> ……
 
 【声音】
-<ambience, SFX, dialogue (in quotes with tone), music or 无配乐; lip-sync>
+<环境音、音效、用引号标出的对白及其语气、配乐或“无配乐”、口型同步要求>
 
 【画质与风格】
-<realistic texture, color tone, lighting, grain/DOF, filmable visual-cause for
-any emotion; no vague praise words>
+<真实纹理、色调、光线、颗粒与景深。用可拍摄的视觉细节表现情绪，避免空泛赞美>
 
 【一致性】
-<face/outfit/color/lighting identical across all beats; subject wording reused
-verbatim; motion obeys physics with small amplitude>
+<各节拍中的面容、服装、颜色与光线保持一致，逐字复用主体描述，
+动作符合物理规律且幅度小>
 
 【限制】
-<attach the full fixed negative list from negative-prompts.md, plus any
-case-specific bans>
+<完整附上 negative-prompts.md 中对应语言的固定负向清单，再追加本场景的限制>
 ```
 
-## Compilation Rules · 编译规则
+## 编写规则
 
-1. Output in the user's language. A Chinese sentence → Chinese script; an
-   English sentence → English script.
-2. Every value is either (a) the user's own word or (b) a default rule ID —
-   nothing else.
-3. Use controlled-vocabulary terms verbatim; do not paraphrase them.
-4. Time ranges must stay within the single-clip limit; otherwise segment.
-5. Always include the negative section; never omit it.
-6. The result is one single script block the user can copy in one action.
+1. 输出语言与用户输入一致。中文原句生成中文脚本，英文原句生成英文脚本。
+2. 每个取值都必须能追溯到用户原话或一条带编号的默认规则。
+3. 逐字使用[受控词表](./controlled-vocabulary.md)中的术语，不替换同义词。
+4. 时间范围不得超过平台的单段时长上限，超出时按[分镜时序模板](./storyboard-templates.md)第 4 节分段。
+5. 每次输出都要附上[固定负向清单](./negative-prompts.md)，不得省略【限制】段。
+6. 把完整脚本放在同一个文本块中，方便用户一次复制。

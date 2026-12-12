@@ -1,12 +1,12 @@
-# Example · English Input（英文输入）
+# 示例 · 英文输入
 
-## Input · 输入（一句话）
+## 输入原句
 
 ```
 a lone lighthouse in a storm
 ```
 
-## Output · 完整输出脚本
+## 完整脚本
 
 ```
 Generate a 5-second, 16:9 realistic cinematic video.
@@ -53,20 +53,26 @@ beats; the subject description is reused verbatim; spray and rain motion obey
 physics.
 
 [Restrictions]
-No clipping, deformation or warped structures; no flicker, jitter, frame
-skipping or contradictory camera moves; no overexposure, crushed blacks, noise
-or color cast; no plastic or cartoon look; no physics-defying water motion; no
-text, watermark or logo; no people or extra subjects; no ending FX pile-up.
+No clipping, deformation, extra or malformed limbs/fingers, duplicated tails.
+No face/identity drift, no facial distortion or warping.
+No flicker, jitter, frame skipping, abrupt cuts, or contradictory camera moves.
+No overexposure, crushed blacks, noise, color banding or color cast.
+No airbrushed/plastic/waxy look, no cartoonization (unless animation requested).
+No physics-defying motion, no large-amplitude or causeless movement.
+No text, watermark, logo or on-screen captions unless requested.
+No unrequested people or extra subjects.
+No ending FX pile-up: no explosion, blinding light or hero pose unless asked.
+Keep the tower straight and water motion natural.
 ```
 
-## Traceability · 规则回溯
+## 规则回溯
 
-| Filled dimension | Source |
+| 补全维度 | 来源 |
 |---|---|
-| 5 s, 16:9 | R-DUR-01, R-ASP-01 |
-| Wide shot, eye-level | R-SHT-04, R-ANG-01 |
-| Very slow push-in, breath-like float | R-MOV-01, R-RHY-02 |
-| Overcast diffused light, low saturation | R-LIT-04, R-COL-01 |
-| Realistic style, 24 mm deep focus | R-STY-01, R-LEN-03 |
-| Nature ambience, no music | R-SND-03 |
-| Restrictions | Fixed negative list |
+| 5 秒、16:9 | R-DUR-01, R-ASP-01 |
+| 远景、平视 | R-SHT-04, R-ANG-01 |
+| 极缓慢推近、呼吸感轻微浮动 | R-MOV-01, R-RHY-02 |
+| 阴天漫射光、低饱和 | R-LIT-04, R-COL-01 |
+| 写实风格、24 毫米深景深 | R-STY-01, R-LEN-03 |
+| 自然环境音、无配乐 | R-SND-03 |
+| 限制段 | 固定负向清单 |

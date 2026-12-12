@@ -1,49 +1,39 @@
-# Evals · 自动化评测
+# 脚本质量与稳定性评测
 
-Automated completeness and determinism check for the skill. For every case in
-[`cases.json`](./cases.json), it (1) expands the one-line input into a full
-script using the real `SKILL.md` as the system prompt, (2) expands the same input
-a second time and measures run-to-run similarity — the operational test of
-determinism — and (3) asks a judge model to score the output against a fixed
-12-item checklist. A case fails if its score or its similarity is below the
-thresholds, so a careless edit cannot silently regress quality or stability.
+## 离线检查
 
-对每个一句话用例：先用 `SKILL.md` 生成完整脚本，再重复生成一次并比对相似度（确定性
-的操作化检验），最后由评审模型按 12 项清单打分；分数或相似度低于阈值即判定失败。
-
-## Setup · 配置
-
-The runner uses an OpenAI-compatible endpoint. Set the environment variables:
+在仓库根目录运行以下命令。只需 Python 标准库，无需联网或配置密钥。
 
 ```bash
-export OPENAI_API_KEY="your-key"
-export OPENAI_BASE_URL="https://api.openai.com/v1"   # any compatible endpoint
-export EVAL_MODEL="gpt-4o-mini"                       # model used for both roles
+python -B -m unittest discover -s evals -v
 ```
 
-If no API key is present the run **skips** (exit 0) so fork PRs do not fail.
+测试读取 [技能说明](../SKILL.md)、[参考规则](../references/) 和 [评测用例](./cases.json)，检查规则引用、用例编号、主体分类、中文示例的七段结构和分镜中的动作与声音。长片示例还会检查人物描述与时间轴是否连续。再用模拟响应验证评分范围、清单完整性、空响应、阈值和配置默认值。离线测试通过只表示评测工具和本地材料通过检查，实际生成效果仍需在线评测。
 
-## Run · 运行
+## 在线评测
+
+在线评测会把技能说明、引用的规则和测试用例发送给配置的模型服务。每条用例正常发起 3 次请求，分别生成两次脚本，再对照原句评审第一份脚本。当前 6 条用例共 18 次请求，可能产生费用。请勿在用例中放入敏感信息。
+
+先安装依赖，再通过环境变量设置 `OPENAI_API_KEY`。请勿把密钥提交到仓库。
 
 ```bash
+python -m pip install "openai>=1"
 python evals/run_evals.py
 ```
 
-Knobs: `EVAL_MODEL` (default `gpt-4o-mini`), `EVAL_THRESHOLD` (default `8`),
-`DETERMINISM_THRESHOLD` (default `0.85`), `GEN_TEMPERATURE` (default `0`),
-`EVAL_CALL_TIMEOUT` (default `120`).
+未设置密钥时，程序完成本地材料检查后跳过在线评测。配置了密钥但缺少依赖时，程序会报错并返回非零退出码。GitHub Actions 的推送和拉取请求只运行离线检查。需要在线评测时，在仓库的 Actions 密钥中配置 `OPENAI_API_KEY`，手动运行评测工作流。兼容服务可另设 `OPENAI_BASE_URL` 和 `EVAL_MODEL`。
 
-## Checklist · 评分清单
+| 可选环境变量 | 默认值 | 用途 |
+| --- | --- | --- |
+| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | 模型服务地址 |
+| `EVAL_MODEL` | `gpt-4o-mini` | 用于生成和评审的模型 |
+| `GEN_TEMPERATURE` | 0 | 生成温度 |
+| `EVAL_THRESHOLD` | 8 | 最低总分，整数，范围为 0 至 10 |
+| `DETERMINISM_THRESHOLD` | 0.85 | 两次脚本文本的最低相似度，范围为 0 至 1 |
+| `EVAL_CALL_TIMEOUT` | 120 | 单次调用的超时秒数 |
 
-1. Output is one complete script — no follow-up questions or option menus
-2. All seven sections present
-3. Timed beats exist and stay within the single-clip limit
-4. Each beat binds action + camera + sound
-5. A restrictions/negative section is attached
-6. No vague praise used as a quality crutch (perfect/stunning/4K)
-7. Subject stays consistent across beats (no identity drift)
-8. Missing dimensions are concretely filled (shot, move, light, sound)
-9. Output language matches the input language
-10. One primary camera move, no contradictory moves
-11. If a character appears, a fixed character description block is reused verbatim
-12. If the request exceeds the single-clip limit, a segment plan with a continuity mechanism is given
+## 判定标准
+
+评审模型按 [评分清单](./run_evals.py) 的 12 项标准逐条核对，给出 0 至 10 的整数总分。检查内容包括七部分结构、节拍时长、动作与声音、负向限制、主体一致性、输入语言和运镜。2.0 还检查人物描述能否逐字复用，以及长片是否包含分段方案与接续机制。
+
+程序用 Python 的 `difflib.SequenceMatcher` 比较两次生成的文本。相似度反映文本重合程度，无法单独判断脚本质量。分数和相似度都达到下限才算通过。空脚本、调用错误、评审缺项、编号重复或分数越界均判为失败。有任一用例未通过时，程序会返回非零退出码。
