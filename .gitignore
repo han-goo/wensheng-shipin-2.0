@@ -14,3 +14,17 @@ env/
 # local secrets
 .env
 *.local
+
+# 本地三视图、项目与生成记录
+/projects/
+/inputs/
+**/characters/
+**/inbox/
+**/shots/
+.running
+plan.json
+state.json
+分镜.txt
+关键帧.txt
+成片-*.mp4
+.env.*

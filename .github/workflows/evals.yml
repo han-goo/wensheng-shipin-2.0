@@ -7,6 +7,9 @@ on:
       - 'references/**'
       - 'examples/**'
       - 'evals/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'requirements.txt'
       - '.github/workflows/evals.yml'
   pull_request:
     paths:
@@ -14,6 +17,9 @@ on:
       - 'references/**'
       - 'examples/**'
       - 'evals/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'requirements.txt'
       - '.github/workflows/evals.yml'
   workflow_dispatch:
 
@@ -30,6 +36,14 @@ jobs:
           python-version: '3.11'
       - name: 离线检查规则、用例和评分逻辑
         run: python -B -m unittest discover -s evals -v
+      - name: 安装图像与媒体工具
+        run: |
+          python -m pip install -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          ffprobe -version
+      - name: 检查三视图、模拟服务、抽帧与拼接
+        run: python -B -m unittest discover -s tests -v
       - name: 安装在线评测依赖
         if: github.event_name == 'workflow_dispatch'
         run: python -m pip install 'openai>=1'
