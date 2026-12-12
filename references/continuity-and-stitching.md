@@ -62,17 +62,17 @@
 - **交叉淡化**　需要柔化硬切时，在接缝处加入 2–6 帧的交叉淡化。
 - **统一尺寸和帧率**　拼接前先核对各段分辨率与帧率，有差异时先转码。
 
-下方给出两种 FFmpeg 命令。第二条交叉淡化命令只输出视频轨道，需要保留声音时应另行处理音轨。
+下方给出两种 FFmpeg 命令。请在素材目录按需选择，命令不会覆盖已有的输出视频。第二条交叉淡化命令只输出视频轨道，两段各 5 秒的视频重叠 0.2 秒后总长为 9.8 秒。如需保留声音，请另行处理音轨。
 
 ```bash
 # 同编码同尺寸可无损快拼
 printf "file 'seg1.mp4'\nfile 'seg2.mp4'\n" > concat-list.txt
-ffmpeg -y -loglevel error -f concat -safe 0 -i concat-list.txt -c copy full.mp4
+ffmpeg -n -loglevel error -f concat -i concat-list.txt -c copy full.mp4
 
 # 需要交叉淡化时（示例：两段各 5 秒，淡化 0.2 秒）
-ffmpeg -i seg1.mp4 -i seg2.mp4 -filter_complex \
+ffmpeg -n -i seg1.mp4 -i seg2.mp4 -filter_complex \
   "[0:v][1:v]xfade=transition=fade:duration=0.2:offset=4.8[v]" \
-  -map "[v]" full.mp4
+  -map "[v]" faded.mp4
 ```
 
 ## 7. 校验

@@ -56,7 +56,7 @@ tags: [text-to-video, prompt-expansion, deterministic, character-consistency, co
 - `action`、`scene`、`time`、`style_hint`、`aspect_hint`
 - `is_long_form`：请求时长是否超过单条上限
 
-未说明的字段留空，交给 Phase 2 补全，此时不猜。
+未说明的字段留空，交给第 2 阶段补全，此时不猜。
 
 ### 第 2 阶段 · 缺省规则补全
 

@@ -174,7 +174,7 @@
 
 ```bash
 printf "file 'seg1.mp4'\nfile 'seg2.mp4'\nfile 'seg3.mp4'\n" > concat-list.txt
-ffmpeg -n -loglevel error -f concat -safe 0 -i concat-list.txt -c copy full.mp4
+ffmpeg -n -loglevel error -f concat -i concat-list.txt -c copy full.mp4
 ```
 
 检查 5 秒处的右脚、10 秒处的左脚是否连续。对照角色卡检查发型、服装、脸型和光线，再播放整片，听一遍脚步与海浪有没有跳变。若有明显色差，先匹配色彩再拼接。
