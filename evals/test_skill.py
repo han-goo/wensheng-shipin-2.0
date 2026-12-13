@@ -72,6 +72,17 @@ class MuseExamples(unittest.TestCase):
         for doc in (ROOT / "references").glob("*.md"):
             self.assertIn(f"(./references/{doc.name})", SKILL)
 
+    def test_paste_prompt_and_skill_agree(self):
+        prompt = (ROOT / "muse.txt").read_text(encoding="utf-8")
+        self.assertIn("(./muse.txt)", (ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn(f"默认 {segment_lengths()[0]} 秒", prompt)
+        for text in (prompt, SKILL):
+            with self.subTest(title=text.splitlines()[0]):
+                self.assertIn("直接用原文件起拍", text)
+                self.assertIn("跳过重绘", text)
+                self.assertIn("第一处运动", text)
+                self.assertIn("未核验", text)
+
     def test_defaults_agree_with_skill(self):
         default = re.search(r"未指定总时长时生成 (\d+) 秒", SKILL)
         self.assertIsNotNone(default)

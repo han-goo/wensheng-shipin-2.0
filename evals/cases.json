@@ -1,4 +1,7 @@
 [
+  {"topic": "单图直接起拍","file": "examples/first-frame.md","seconds": 10,"events": [["呼吸","眨眼一次","睁眼后","轻轻呼吸"]]},
+  {"topic": "三联图仅支持首帧","input": "让图里的猫在窗台伸个懒腰。","seconds": null,"segments": [10],"check": "不把整张三联图当首帧。按开场朝向取单个视图，尽量保留主体，核对单幅开场画面。"},
+  {"topic": "有图却无法传图","input": "沿用我上传的原图，让她朝镜头眨一下眼。","seconds": null,"segments": [10],"check": "10 秒仅为计划。明确说明无法传图，给出提示词和用图方法，未获允许不启动纯文字生成。"},
   {"topic": "无图人物","file": "examples/girl-beach.md","seconds": null,"events": [["加速","浅水","前进"]]},
   {"topic": "动物三联图","file": "examples/cat.md","seconds": null,"events": [["睁眼","前爪","坐稳"]]},
   {"topic": "动漫多视图","file": "examples/animation.md","seconds": null,"events": [["投信口","推入","回头","轻挥"]]},
