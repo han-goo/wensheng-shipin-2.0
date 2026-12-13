@@ -1,8 +1,17 @@
 [
-  { "id": "animal-cat", "subject_class": "animal", "input": "一只橘猫在窗台上晒太阳" },
-  { "id": "product-watch", "subject_class": "product", "input": "一块机械手表放在桌面上" },
-  { "id": "landscape-lake", "subject_class": "landscape", "input": "雪山脚下的湖泊" },
-  { "id": "person-run", "subject_class": "person", "input": "一个女孩在海边奔跑" },
-  { "id": "city-rain", "subject_class": "abstract", "input": "雨夜的城市街道" },
-  { "id": "longform-run", "subject_class": "person", "input": "一个女孩在海边奔跑，15 秒" }
+  {"topic": "无图人物","file": "examples/girl-beach.md","seconds": null,"events": [["加速","浅水","前进"]]},
+  {"topic": "动物三联图","file": "examples/cat.md","seconds": null,"events": [["睁眼","前爪","坐稳"]]},
+  {"topic": "动漫多视图","file": "examples/animation.md","seconds": null,"events": [["投信口","推入","回头","轻挥"]]},
+  {"topic": "无图风景","file": "examples/landscape.md","seconds": null,"events": [["倒映","波纹","散去"]]},
+  {"topic": "产品","file": "examples/product.md","seconds": null,"events": [["表带","放大","停稳"]]},
+  {"topic": "循环","file": "examples/lighthouse.md","seconds": 10,"events": [["左边","起始方向"]]},
+  {"topic": "人物三视图","file": "examples/character-lock-longform.md","seconds": 30,"events": [["跑动","靠近","跑过"],["承重","步行","搭上"],["望向海面","转向镜头","嘴角"]]},
+  {"topic": "无人场景","file": "examples/city-rain.md","seconds": 15,"events": [["涟漪","水流"],["持续落下","缓和"]]},
+  {"topic": "手与道具","file": "references/storyboard-templates.md","seconds": 8,"events": [["握住","向外推","松手","微笑"]]},
+  {"topic": "三视图短片","file": "references/output-schema.md","seconds": 10,"events": [["走","抬起头","眨一下眼"]]},
+  {"topic": "动物单图","input": "让它走到草地上，最后两秒回头。","seconds": null,"segments": [10],"check": "结尾两秒是局部要求，动物回头时花纹不换边。"},
+  {"topic": "动漫多视图","input": "她从街口走进店里，接过杯子，坐下后朝我挥手。三十五秒。","seconds": 35,"segments": [10,10,10,5],"check": "跨段保留同一只手持杯，最后五秒用另一只手挥手。"},
+  {"topic": "仅文字","input": "拍一分钟。太阳从山脊后升起，云层逐渐变亮。","seconds": 60,"segments": [10,10,10,10,10,10],"check": "光线持续变化，太阳不重复从山后升起。"},
+  {"topic": "人物多角度","input": "25 秒，推车到门边，停下两秒，再关门。","seconds": 25,"segments": [10,10,5],"check": "停顿在全片只发生一次，车不重复移动。"},
+  {"topic": "仅文字","input": "拍一条 10 秒的舞蹈，最后三秒定格。","seconds": 10,"segments": [10],"check": "单次生成，局部定格不额外增加总时长。"}
 ]

@@ -1,56 +1,28 @@
-name: 脚本评测
+name: 文生视频离线验证
 
-on:
-  push:
-    paths:
-      - 'SKILL.md'
-      - 'references/**'
-      - 'examples/**'
-      - 'evals/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - 'requirements.txt'
-      - '.github/workflows/evals.yml'
-  pull_request:
-    paths:
-      - 'SKILL.md'
-      - 'references/**'
-      - 'examples/**'
-      - 'evals/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - 'requirements.txt'
-      - '.github/workflows/evals.yml'
-  workflow_dispatch:
+on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
 
 jobs:
-  evals:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: 离线检查规则、用例和评分逻辑
+      - name: 校验创作指令、时长和示例动作
         run: python -B -m unittest discover -s evals -v
-      - name: 安装图像与媒体工具
+      - name: 准备本地合成素材工具
         run: |
-          python -m pip install -r requirements.txt
-          sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version
           ffprobe -version
-      - name: 检查三视图、模拟服务、抽帧与拼接
+      - name: 测试首尾抽帧、同步裁切与三段合成
         run: python -B -m unittest discover -s tests -v
-      - name: 安装在线评测依赖
-        if: github.event_name == 'workflow_dispatch'
-        run: python -m pip install 'openai>=1'
-      - name: 手动运行在线评测
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
-          EVAL_MODEL: ${{ secrets.EVAL_MODEL }}
-        run: python evals/run_evals.py

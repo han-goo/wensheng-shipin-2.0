@@ -1,11 +1,21 @@
-"""本地 MP4 镜头检查、抽帧与顺序拼接。需要 FFmpeg 和 ffprobe。"""
+"""仅供具备文件与本地媒体处理能力的执行环境使用。核心 Muse 指令独立可用。"""
 
+from fractions import Fraction
 import json
 import math
 from pathlib import Path
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
+
+
+def segment_lengths(seconds=10) -> list[float]:
+    """将目标时长分成整十秒和尾段。动作发生时间由 Muse 按剧情安排。"""
+    if (type(seconds) not in (int, float) or not math.isfinite(seconds)
+            or seconds <= 0):
+        raise ValueError("需要正数秒数")
+    count, tail = divmod(seconds, 10)
+    return [10] * int(count) + ([tail] if tail else [])
 
 
 def _run(tool, *args, cwd=None):
@@ -69,44 +79,54 @@ def _probe(path, *, count=False):
     return seconds, layout, sound, int(video.get("nb_read_frames", 0))
 
 
-def check_ratio(width, height, ratio):
-    left, right = map(float, ratio.split(":"))
-    if abs(width * right / (height * left) - 1) > 0.03:
-        raise ValueError(f"素材尺寸 {width}×{height} 与项目画幅 {ratio} 不一致。")
-
-
-def sample_frames(video: Path, output_dir: Path, expected_seconds: float,
-                  ratio: str | None = None) -> list[Path]:
+def sample_frames(video: Path, output_dir: Path, expected_seconds: float) -> list[Path]:
     """按解码帧序号提取首、中、尾帧，时长以视频轨为准。"""
     paths = [output_dir / name for name in ("first.png", "middle.png", "last.png")]
-    if any(p.exists() or p.is_symlink() for p in paths):
-        raise ValueError("目标抽帧文件已存在，请使用新目录")
     if not math.isfinite(expected_seconds) or expected_seconds <= 0:
         raise ValueError("预期时长必须是正数")
-    duration, layout, _, frames = _probe(video, count=True)
-    if ratio:
-        check_ratio(*layout[:2], ratio)
+    duration, _, _, frames = _probe(video, count=True)
     if abs(duration - expected_seconds) > 0.300001:
         raise ValueError(f"{video.name} 视频时长为 {duration:g} 秒，预期 {expected_seconds:g} 秒")
     if frames < 3:
         raise ValueError(f"{video.name} 不足三帧，无法完成抽检")
 
+    return _extract(video, paths, (0, frames // 2, frames - 1))
+
+
+def boundary_frames(video: Path, output_dir: Path) -> list[Path]:
+    """取开头和末尾约半秒的动作样本，包括真正相邻的两帧，按先后排列。"""
+    _, layout, _, frames = _probe(video, count=True)
+    if frames < 3:
+        raise ValueError("片段不足三帧")
+    fps = float(Fraction(layout[2]))
+    distance = min(frames - 1, max(2, round(fps / 2)))
+    offsets = {0, 1, distance // 2, distance}
+    indices = sorted(offsets | {frames - 1 - i for i in offsets})
+    paths = [output_dir / f"frame-{i:06d}.png" for i in indices]
+    return _extract(video, paths, indices)
+
+
+def _extract(video, paths, indices):
+    if any(p.exists() or p.is_symlink() for p in paths):
+        raise ValueError("目标抽帧文件已存在，请使用新目录")
+    output_dir = paths[0].parent
     output_dir.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output_dir) as tmp:
-        select = "+".join(f"eq(n\\,{n})" for n in (0, frames // 2, frames - 1))
+        select = "+".join(f"eq(n\\,{n})" for n in indices)
         _run("ffmpeg", "-n", "-xerror", *_input(video), "-map", "0:v:0",
              "-vf", f"select={select}", "-vsync", "0", "-threads", "1",
              "frame-%d.png", cwd=tmp)
-        images = [Path(tmp) / f"frame-{i}.png" for i in (1, 2, 3)]
+        images = [Path(tmp) / f"frame-{i}.png" for i in range(1, len(paths) + 1)]
         if not all(p.is_file() and p.stat().st_size for p in images):
-            raise ValueError("未能解码完整的首、中、尾帧")
+            raise ValueError("未能解码所选画面")
         for path, image in zip(paths, images):
             _publish(image, path)
     return paths
 
 
-def concat_videos(videos: list[Path], output: Path) -> Path:
-    """按顺序合成 H.264 / AAC 文件。仅在转码和时长校验均成功后发布。"""
+def concat_videos(videos: list[Path], output: Path, *,
+                  windows: list[tuple[float, float]] | None = None) -> Path:
+    """可按秒选取每段的 [起点, 终点)，同步裁切音画。成片通过时长校验后发布。"""
     if not videos or output.suffix.lower() != ".mp4":
         raise ValueError("请提供至少一个镜头，输出文件扩展名须为 .mp4")
     if output.exists() or output.is_symlink():
@@ -114,15 +134,27 @@ def concat_videos(videos: list[Path], output: Path) -> Path:
     clips = [_probe(path) for path in videos]
     if any(clip[1:3] != clips[0][1:3] for clip in clips):
         raise ValueError("镜头不兼容，请统一尺寸、像素宽高比、帧率、音轨数量、声道数和采样率")
+    if windows is None:
+        windows = [(0, clip[0]) for clip in clips]
+    if len(windows) != len(clips):
+        raise ValueError("每个镜头需要一个剪辑区间")
+    for (start, end), clip in zip(windows, clips):
+        if (any(type(t) not in (int, float) or not math.isfinite(t) for t in (start, end))
+                or not 0 <= start < end <= clip[0]):
+            raise ValueError("剪辑区间必须在素材时长内且起点小于终点")
+    duration = sum(end - start for start, end in windows)
     audio = clips[0][2] is not None
     inputs, filters, tracks = [], [], []
     for i, path in enumerate(videos):
         inputs.extend(_input(path))
-        filters.append(f"[{i}:v:0]setpts=PTS-STARTPTS[v{i}]")
+        start, end = windows[i]
+        interval = f"start={start:.9f}:end={end:.9f}"
+        filters.append(f"[{i}:v:0]setpts=PTS-STARTPTS,trim={interval},setpts=PTS-STARTPTS[v{i}]")
         tracks.append(f"[v{i}]")
         if audio:
             # AAC 末尾可能有填充采样，按每段画面时长对齐，防止接缝逐段漂移。
-            filters.append(f"[{i}:a:0]asetpts=PTS-STARTPTS,apad,atrim=duration={clips[i][0]}[a{i}]")
+            filters.append(f"[{i}:a:0]asetpts=PTS-STARTPTS,apad,atrim={interval},"
+                           f"asetpts=PTS-STARTPTS[a{i}]")
             tracks.append(f"[a{i}]")
     filters.append("".join(tracks) + f"concat=n={len(videos)}:v=1:a={int(audio)}[v]"
                    + ("[a]" if audio else ""))
@@ -134,7 +166,7 @@ def concat_videos(videos: list[Path], output: Path) -> Path:
              "-map", "[v]", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
              *sound, "-movflags", "+faststart", str(staged))
         seconds, _, track, _ = _probe(staged)
-        if abs(seconds - sum(c[0] for c in clips)) > 0.300001 or bool(track) != audio:
+        if abs(seconds - duration) > max(0.05, 1.01 / float(Fraction(clips[0][1][2]))) or bool(track) != audio:
             raise ValueError("成片时长或音轨校验失败")
         _publish(staged, output)
     return output
